@@ -1,139 +1,82 @@
-# 🛡️ Finvault: Air-Gapped AI Coding Assistant
+# FinVault: Offline Ollama Setup for Windows
 
-![Status](https://img.shields.io/badge/Status-Proof_of_Concept-orange)
-![Environment](https://img.shields.io/badge/Environment-Air--Gapped_Financial_Network-red)
-![Middleware](https://img.shields.io/badge/Middleware-JBoss_EAP-blue)
-![VectorDB](https://img.shields.io/badge/VectorDB-ChromaDB-10b981)
-![AI](https://img.shields.io/badge/AI-Ollama-black)
-![Model](https://img.shields.io/badge/Model-DeepSeek_Coder_6.7b-purple)
+Run a local coding model with Ollama on Windows, set up for offline use. Includes troubleshooting notes for Ollama and for Spring Boot 4 on JBoss EAP 8.1.
 
----
+FinVault is a proof of concept for a local AI coding assistant on air-gapped networks that cannot reach the internet. The tools are unpacked from ZIP files into one project folder. No installer is used, and system environment variables are not changed.
 
-## 📌 The Problem
-In strict financial and enterprise environments, connecting to cloud-based LLMs (like OpenAI or Claude) is strictly prohibited due to **data privacy and air-gapped network policies**.
-How can developers leverage the power of AI coding assistants without sending a single byte of confidential codebase to the outside world?
+## Contents
 
----
-
-## 💡 The Solution
-Finvault is a reference architecture and deployment guide for running a **100% offline, locally hosted AI coding assistant**.
-By combining **Ollama** (for local LLMs), **ChromaDB** (for RAG), and enterprise middleware (**JBoss EAP**), this project delivers intelligent code generation with complete data sovereignty.
-
-> **No internet. No data leaks. Complete control.**
-
----
-
-## 🏗️ Architecture Overview
-
-```mermaid
-graph TD
-    subgraph Air-Gapped Financial Network
-        Client[Developer / IDE] -->|HTTP/HTTPS| JBoss[JBoss EAP Server]
-
-        subgraph Finvault Core
-            JBoss -->|Retrieval| Chroma[(ChromaDB\nVector Storage)]
-            JBoss -->|Prompt + Context| Ollama[Ollama LLM Engine]
-        end
-
-        Ollama -->|Loads Model| LocalWeights[(Local Weights\nDeepSeek Coder 6.7b)]
-    end
-
-    External[External Internet] -.-|BLOCKED BY FIREWALL| JBoss
-    External -.-|BLOCKED BY FIREWALL| Ollama
-
-    style External stroke:#f66,stroke-width:2px,stroke-dasharray: 5 5
-    style JBoss fill:#0066cc,color:#fff
-    style Ollama fill:#000,color:#fff
-    style Chroma fill:#10b981,color:#fff
-    style LocalWeights fill:#7c3aed,color:#fff
-```
-
----
-
-## 🔧 Tech Stack
-
-| Component | Technology | Description |
-|---|---|---|
-| LLM Engine | Ollama | Local LLM server (CPU only) |
-| AI Model | DeepSeek Coder 6.7b | Code-specialized LLM |
-| Vector DB | ChromaDB | RAG document storage |
-| Middleware | JBoss EAP 8.1 | Enterprise WAS |
-| Framework | Spring Boot 4.0.5 | Backend framework |
-| Build Tool | Gradle | Build & deploy automation |
-| JDK | JDK 21 | Isolated install (no system env) |
-| IDE | STS 5.1.1 + VS Code | Development environment |
-
----
-
-## 📁 Project Structure
-
-```text
-C:\projects
-├─ AI\          ← Ollama LLM Server (AI Engine)
-├─ FinAI\       ← AI Coding Assistant POC (Relay Server)
-├─ FinVault\    ← Main Project (Spring Boot WAR)
-└─ was\         ← JBoss EAP 8.1 Server
-```
-
----
-
-## 🚀 Roadmap
-
-- [x] JBoss EAP 8.1 + Spring Boot 4.0.5 WAR Deployment
-- [x] JDK 21 Isolated Installation
-- [x] Gradle Auto-Deploy Script
-- [x] Network Architecture Design (mTLS, Firewall Policy)
-- [ ] Ollama Installation & DeepSeek Coder Setup
-- [ ] ChromaDB + RAG Implementation
-- [ ] VS Code + Continue.dev Integration
-- [ ] GitLab On-Premises Setup
-- [ ] Jenkins CI/CD Pipeline
-
----
-
-## 📝 Blog Series (Korean)
-
-> 📖 [시대를 역행하는 온프레미스 개발환경 구축기](https://finvault.tistory.com)
-
-| # | Title |
+| Path | Description |
 |---|---|
-|     | Spring Boot 4.0.5 + JBoss EAP 8.1 WAR 배포 삽질기 |
-| 1탄 | 프로젝트 소개 & 기술스택 & 환경 구성 철학 |
-| 2탄 | JDK21 독립 설치 & JBoss EAP 8.1 설치 |
-| 3탄 | JBoss EAP 8.1 환경설정 & 구동 확인 |
-| 4탄 | STS 설치 & JBoss 서버 연동 |
-| 5탄 | WAR 배포 실패 1 - Logback 충돌 |
-| 6탄 | WAR 배포 실패 2 - spring-web 누락 & tomcat-runtime |
-| 7탄 | Gradle deployToJBoss 자동배포 완성 |
-| 8탄 | 금융권 폐쇄망 온프레미스 AI 아키텍처: Ollama 도입부터 mTLS 보안 설계까지 |
-| 9탄 | 폐쇄망(Air-Gapped)에 오프라인 AI 엔진 욱여넣기: Ollama & DeepSeek GGUF |
-| 10탄 | VS Code Portable 격리 세팅 및 continue.dev를 통한 Ollama 연동 (작성 중) |
----
+| [AI/README.md](AI/README.md) | Run a local DeepSeek Coder model with Ollama |
+| [FinAI/README.md](FinAI/README.md) | Single-page chat client for the local model |
+| [docs/ollama-model-not-found.md](docs/ollama-model-not-found.md) | Fix `pull model manifest: file does not exist` |
 
-## 🏛️ Design Philosophy
+The Spring Boot WAR project (`FinVault`) will be added after it has been tested again on JBoss EAP 8.1.
 
-❌ No system environment variable modification
-❌ No shared JDK usage
-✅ Everything self-contained within project folder
-✅ Reproducible with single setup.bat
-✅ Deployable in air-gapped environments
+## Quick start
 
----
+1. Clone this repository or download it as a ZIP file.
+2. Follow [AI/README.md](AI/README.md) to start Ollama and register the model.
+3. Follow [FinAI/README.md](FinAI/README.md) to open the chat page.
 
-## 💬 Contributions & Feedback
+## Tested with
 
-Experiences from similar environments (financial sector, air-gapped networks) are highly welcome!
+| Item | Version |
+|---|---|
+| OS | Windows 11 Home |
+| Ollama | 0.40.25 (ZIP) |
+| Model | DeepSeek Coder 6.7B Instruct, GGUF, Q4_K_M |
+| GPU | NVIDIA RTX 2060 SUPER, 8 GB |
 
-→ [Blog Comments](https://finvault.tistory.com)
-→ [GitHub Issues](https://github.com/finvaultlabs/finvault/issues)
+The test PC was connected to the internet. The files have not been tested on a disconnected PC or on a CPU-only server.
 
----
+## Troubleshooting articles
 
-## 📄 License
+| Error or symptom | Article |
+|---|---|
+| `pull model manifest: file does not exist` | [Ollama models disappeared after restart](https://finvault.tistory.com/24) |
+| Ollama repeats the same text | [TEMPLATE and end tokens](https://finvault.tistory.com/26) |
+| The model recites its system prompt | [Shortening long instructions](https://finvault.tistory.com/28) |
+| `LoggerFactory is not a Logback LoggerContext` | [Spring Boot 4 WAR on JBoss EAP 8.1](https://finvault.tistory.com/18) |
+| `No Spring WebApplicationInitializer types detected` | [Missing spring-web in a Spring Boot 4 WAR](https://finvault.tistory.com/19) |
 
-Apache-2.0 License
+## Full series
 
----
+1. [Project overview](https://finvault.tistory.com/14)
+2. [Install JDK 21 and JBoss EAP 8.1 from ZIP](https://finvault.tistory.com/15)
+3. [Configure JBoss EAP 8.1 on Windows](https://finvault.tistory.com/16)
+4. [Connect Spring Tool Suite to JBoss EAP 8.1](https://finvault.tistory.com/17)
+5. [Logback conflict](https://finvault.tistory.com/18)
+6. [Missing spring-web](https://finvault.tistory.com/19)
+7. [Deploy to JBoss with Gradle](https://finvault.tistory.com/20) (see the known issue below)
+8. [On-premises AI architecture](https://finvault.tistory.com/21)
+9. [Install Ollama offline](https://finvault.tistory.com/22)
+10. [Ollama models disappeared](https://finvault.tistory.com/24)
+11. [Ollama keeps repeating itself](https://finvault.tistory.com/26)
+12. [Ollama reads its system prompt](https://finvault.tistory.com/28)
 
-> 💡 **This README is a living document.**
-> Updated continuously as the project progresses.
+Korean versions are available on the [blog](https://finvault.tistory.com).
+
+## Known issues
+
+- The Gradle script in article 7 can report a successful backup even when the backup failed, and then overwrite the existing WAR. Back up the WAR yourself before using it. A corrected script will be published after testing on JBoss EAP 8.1.
+- Table 7 in article 11 compares setups that differ in both the chat template and the system prompt, so it does not show which change had the effect. Article 12 does not separate the length of the system prompt from its content, so length alone is not proven to be the cause. A follow-up article is planned.
+
+## Roadmap
+
+- [x] Spring Boot 4.0.5 WAR on JBoss EAP 8.1 (articles only)
+- [x] Ollama with a local GGUF model
+- [x] Chat page
+- [ ] VS Code integration with Continue
+- [ ] Spring Boot service between the IDE and Ollama
+- [ ] Search over internal documents (RAG)
+- [ ] GitLab and Jenkins pipeline
+
+## Contributing
+
+Bug reports and corrections are welcome. Please open an [issue](https://github.com/finvaultlabs/finvault/issues).
+
+## License
+
+[Apache License 2.0](LICENSE). Ollama and the model are not included and have their own licenses.

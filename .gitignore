@@ -1,0 +1,4 @@
+AI/ollama/
+AI/models/
+AI/home/
+*.gguf
