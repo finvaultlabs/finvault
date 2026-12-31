@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinAI chat</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: #f3f4f6; color: #191919; font: 16px/1.6 "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #dcdfe4; }
+  h1 { margin: 0; font-size: 19px; }
+  select, input, button { font: inherit; }
+  #log { flex: 1; overflow-y: auto; padding: 20px; }
+  .message { width: fit-content; max-width: 90%; margin: 0 0 12px; padding: 9px 13px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user { margin-left: auto; background: #1b64be; color: #fff; }
+  .assistant { background: #fff; border: 1px solid #dcdfe4; }
+  #status { padding: 8px 20px; font-size: 14px; color: #555; }
+  form { display: flex; gap: 10px; padding: 0 20px 20px; }
+  form input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #b9bec6; border-radius: 8px; }
+  button { padding: 10px 22px; border: 0; border-radius: 8px; background: #1b64be; color: #fff; cursor: pointer; }
+  button:disabled { background: #9aa3af; cursor: default; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FinAI chat</h1>
+  <select id="model" aria-label="Model"></select>
+</header>
+<div id="log"></div>
+<div id="status"></div>
+<form id="form">
+  <input id="question" autocomplete="off" placeholder="Type a question" aria-label="Question">
+  <button id="send" disabled>Send</button>
+</form>
+<script>
+const OLLAMA_URL = 'http://127.0.0.1:11434';
+
+const log = document.getElementById('log');
+const statusLine = document.getElementById('status');
+const modelSelect = document.getElementById('model');
+const questionInput = document.getElementById('question');
+const sendButton = document.getElementById('send');
+
+let messages = [];
+
+function addMessage(role, text) {
+  const element = document.createElement('div');
+  element.className = 'message ' + role;
+  element.textContent = text;
+  log.append(element);
+  log.scrollTop = log.scrollHeight;
+  return element;
+}
+
+async function loadModels() {
+  try {
+    const response = await fetch(OLLAMA_URL + '/api/tags');
+    const data = await response.json();
+    data.models.forEach(model => modelSelect.add(new Option(model.name, model.name)));
+    if (data.models.length === 0) {
+      statusLine.textContent = 'No models are registered in Ollama.';
+      return;
+    }
+    sendButton.disabled = false;
+    statusLine.textContent = 'Ready';
+  } catch (error) {
+    statusLine.textContent = 'Cannot connect to Ollama at ' + OLLAMA_URL + '. Start the server and reload this page.';
+  }
+}
+
+async function ask(question) {
+  messages.push({ role: 'user', content: question });
+  addMessage('user', question);
+  const output = addMessage('assistant', '');
+  statusLine.textContent = 'Generating...';
+
+  let answer = '';
+  try {
+    const response = await fetch(OLLAMA_URL + '/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({ model: modelSelect.value, messages })
+    });
+    if (!response.ok) throw new Error(await response.text());
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      // Ollama streams one JSON object per line.
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const part = JSON.parse(line);
+        if (part.error) throw new Error(part.error);
+        if (part.message) answer += part.message.content;
+        if (part.done) {
+          const reason = part.done_reason === 'length' ? 'Stopped at the length limit' : 'Done';
+          statusLine.textContent = reason + ', ' + part.eval_count + ' tokens';
+        }
+      }
+      output.textContent = answer;
+      log.scrollTop = log.scrollHeight;
+    }
+    messages.push({ role: 'assistant', content: answer });
+  } catch (error) {
+    messages.pop();
+    statusLine.textContent = 'Error: ' + error.message;
+  }
+}
+
+document.getElementById('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const question = questionInput.value.trim();
+  if (!question || sendButton.disabled) return;
+  questionInput.value = '';
+  sendButton.disabled = true;
+  modelSelect.disabled = true;
+  await ask(question);
+  modelSelect.disabled = false;
+  sendButton.disabled = false;
+  questionInput.focus();
+});
+
+modelSelect.addEventListener('change', () => {
+  messages = [];
+  log.textContent = '';
+});
+
+loadModels();
+</script>
+</body>
+</html>
