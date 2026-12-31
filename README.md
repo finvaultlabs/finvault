@@ -12,8 +12,8 @@ The full write-ups, with commands, logs and test results, are on the [FinVault b
 |---|---|
 | [AI/README.md](AI/README.md) | Run a local DeepSeek Coder model with Ollama |
 | [FinAI/README.md](FinAI/README.md) | Single-page chat client for the local model |
-| [docs/ollama-model-not-found.md](docs/ollama-model-not-found.md) | Fix `pull model manifest: file does not exist` |
-| [docs/articles.md](docs/articles.md) | List of all blog articles in English and Korean |
+| [notes/ollama-model-not-found.md](notes/ollama-model-not-found.md) | Fix `pull model manifest: file does not exist` |
+| [notes/articles.md](notes/articles.md) | List of all blog articles in English and Korean |
 
 The Spring Boot WAR project (`FinVault`) will be added after it has been tested again on JBoss EAP 8.1.
 
@@ -59,7 +59,7 @@ The test PC was connected to the internet. The files have not been tested on a d
 11. [Why Ollama Keeps Repeating Itself: TEMPLATE and End Tokens](https://finvault.tistory.com/26)
 12. [Why Ollama Reads Its System Prompt Aloud: Shortening Long Instructions](https://finvault.tistory.com/28)
 
-Korean versions: [docs/articles.md](docs/articles.md#korean)
+Korean versions: [notes/articles.md](notes/articles.md#korean)
 
 ## Known issues
 
