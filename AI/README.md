@@ -57,7 +57,7 @@ ollama\ollama.exe run finai
 
 `create` should end with `success`. Type `/bye` to leave the chat.
 
-Start the server before running `create`. The server decides where the model is stored. See [model not found](../docs/ollama-model-not-found.md).
+Start the server before running `create`. The server decides where the model is stored. See [model not found](../notes/ollama-model-not-found.md).
 
 ## Notes
 
